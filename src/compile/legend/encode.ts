@@ -64,14 +64,13 @@ export function symbols(
     // for fill legend, we don't want any fill in symbol
     if (channel === 'fill' || (filled && channel === COLOR)) {
       delete out.fill;
+    } else if (symbolFillColor) {
+      // Let the legend's symbolFillColor apply instead of the mark's fill
+      delete out.fill;
     } else if (hasProperty(out.fill, 'field')) {
-      // For others, set fill to some opaque value (or nothing if a color is already set)
-      if (symbolFillColor) {
-        delete out.fill;
-      } else {
-        out.fill = signalOrValueRef(config.legend.symbolBaseFillColor ?? 'black');
-        out.fillOpacity = signalOrValueRef(opacity ?? 1);
-      }
+      // For others, set fill to some opaque value
+      out.fill = signalOrValueRef(config.legend.symbolBaseFillColor ?? 'black');
+      out.fillOpacity = signalOrValueRef(opacity ?? 1);
     } else if (isArray(out.fill)) {
       const fill = getFirstConditionValue(encoding.fill ?? encoding.color) ?? markDef.fill ?? (filled && markDef.color);
       if (fill) {

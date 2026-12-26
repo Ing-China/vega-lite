@@ -1,4 +1,4 @@
-import {COLOR, SIZE} from '../../../src/channel.js';
+import {COLOR, OPACITY, SIZE} from '../../../src/channel.js';
 import {LegendComponent} from '../../../src/compile/legend/component.js';
 import * as encode from '../../../src/compile/legend/encode.js';
 import {getLegendType} from '../../../src/compile/legend/properties.js';
@@ -122,6 +122,27 @@ describe('compile/legend', () => {
         },
       );
       expect((symbol.opacity as any).value).toBe(1);
+    });
+
+    it('should not set fill when symbolFillColor is set and the mark has a constant color', () => {
+      const legendType = getLegendType({legend: {}, channel: OPACITY, scaleType: 'ordinal'});
+      const symbol = encode.symbols(
+        {},
+        {
+          fieldOrDatumDef: {field: 'c', type: 'nominal'},
+          model: parseUnitModelWithScale({
+            mark: {type: 'circle', color: 'blue'},
+            encoding: {
+              x: {field: 'x', type: 'ordinal'},
+              opacity: {field: 'c', type: 'nominal', legend: {symbolFillColor: 'red'}},
+            },
+          }),
+          channel: OPACITY,
+          legendCmpt: new LegendComponent({type: 'symbol', symbolFillColor: 'red'}),
+          legendType,
+        },
+      );
+      expect((symbol ?? {}).fill).toBeUndefined();
     });
   });
 
